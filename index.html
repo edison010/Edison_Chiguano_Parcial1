@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen - Tienda </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        header {
+            background-color: #000000;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #000000;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li {
+            display: inline-block;
+            margin: 0 1rem;
+        }
+
+        nav ul li a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        nav ul li a:hover {
+            color: #f4d000;
+        }
+
+        main {
+            padding: 2rem;
+        }
+
+        #lista-productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        article {
+            background-color: #fff;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        article:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        article img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 50%;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        #modal-imagen {
+            width: 100%;
+            height: 300px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>TIENDA DE PERFUMES</h1>
+        <nav class="navbar">
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" onclick="cargarProductos()">Todos los Perfumes</a></li>
+                <li class="nav-item"><a href="#" data-id="1" onclick="filtrarCategoria(1)">Perfumes de Hombre</a></li>
+                <li class="nav-item"><a href="#" data-id="2" onclick="filtrarCategoria(2)">Perfumes de Mujer</a></li>
+                <li class="nav-item"><a href="#" data-id="3" onclick="filtrarCategoria(3)">Perfumes Premium</a></li>
+                <li class="nav-item"><a href="#" data-id="4" onclick="filtrarCategoria(4)">Perfumes Fresh</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="productos">
+            <h2>Productos</h2>
+            <section id="lista-productos"></section>
+        </section>
+    </main>
+
+    <aside id="modal" class="modal">
+        <article class="modal-content">
+            <button class="close" onclick="cerrarModal()">&times;</button>
+            <img id="modal-imagen" src="" alt="">
+            <h3 id="modal-nombre"></h3>
+            <p id="modal-precio"></p>
+            <p id="modal-descripcion"></p>
+        </article>
+    </aside>
+
+    <footer>
+        <p>Examen de Programación Web - Frontend </p>
+    </footer>
+
+    <script>
+        const URL_API = 'http://127.0.0.1:8000/api/products';
+        const URL_CAT_API = 'http://127.0.0.1:8000/api/categories/';
+
+        function abrirModal(item) {
+            const modal = document.getElementById('modal');
+            const modalImagen = document.getElementById('modal-imagen');
+            const modalNombre = document.getElementById('modal-nombre');
+            const modalPrecio = document.getElementById('modal-precio');
+            const modalDescripcion = document.getElementById('modal-descripcion');
+
+            modalImagen.src = item.images;
+            modalNombre.textContent = item.title;
+            modalPrecio.textContent = `$${item.price}`;
+            modalDescripcion.textContent = item.description;
+
+            modal.style.display = 'block';
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                cerrarModal();
+            }
+        }
+        function crearProducto(item) {
+            const producto = document.createElement('article');
+            producto.onclick = function () {
+                abrirModal(item);
+            }
+
+            const imagen = document.createElement('img');
+            const nombre = document.createElement('h3');
+            const precio = document.createElement('p');
+
+            imagen.src = item.images;
+            imagen.alt = item.title;
+            nombre.textContent = item.title;
+            precio.textContent = `$${item.price}`;
+
+            producto.appendChild(imagen);
+            producto.appendChild(nombre);
+            producto.appendChild(precio);
+            return producto;
+        }
+
+        function mostrarProductos(productos) {
+            const contenedor = document.getElementById('lista-productos');
+            contenedor.innerHTML = '';
+            productos.forEach(item => {
+                const elemento = crearProducto(item);
+                contenedor.appendChild(elemento);
+            });
+        }
+
+        function cargarProductos() {
+            fetch(URL_API)
+                .then(response => response.json())
+                .then(productos => mostrarProductos(productos))
+                .catch(error => console.error('Error al cargar productos:', error));
+        }
+
+        function filtrarCategoria(id) {
+            fetch(`${URL_CAT_API}${id}/products`)
+                .then(response => response.json())
+                .then(productos => mostrarProductos(productos))
+                .catch(error => console.error('Error al filtrar por categoría:', error));
+        }
+
+        cargarProductos();
+    </script>
+
+</body>
+
+</html>
